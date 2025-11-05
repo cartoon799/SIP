@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্টেপ-আপ SIP ক্যালকুলেটর | Step-up SIP Calculator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9ca3af; /* gray-400 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; /* gray-500 */
+        }
+        /* Custom font for a clean look */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb; /* Light background */
+        }
+        /* Input range track color customization */
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #d1d5db; /* gray-300 */
+            height: 8px;
+            border-radius: 4px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px; /* Center the thumb vertically */
+            background-color: #10b981; /* emerald-500 */
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+        /* Table styles */
+        #yearlyBreakdown th {
+            @apply bg-gray-200 text-gray-800 p-2 font-semibold;
+        }
+        #yearlyBreakdown td {
+            @apply p-2 text-sm text-gray-700 border-b border-gray-100;
+        }
+        #yearlyBreakdown tbody tr:nth-child(even) {
+            @apply bg-gray-50;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl overflow-hidden">
+        
+        <!-- Header -->
+        <header class="bg-gray-800 p-6 sm:p-8 text-white">
+            <h1 class="text-3xl sm:text-4xl font-extrabold mb-2 text-center">স্টেপ-আপ SIP ক্যালকুলেটর</h1>
+            <p class="text-gray-300 text-center text-lg">বার্ষিক বিনিয়োগ বৃদ্ধি সহ আপনার ভবিষ্যতের সম্পদ গণনা করুন</p>
+        </header>
+
+        <!-- FINANCIAL DISCLAIMER -->
+        <div class="p-3 bg-yellow-100 text-yellow-800 text-center text-sm font-semibold border-b border-yellow-300">
+            ⚠️ বিনিয়োগ বাজারের ঝুঁকির অধীন। এই ক্যালকুলেটরটি শুধুমাত্র অনুমান ও পরিকল্পনার জন্য। এটি কোনো আর্থিক পরামর্শ নয়।
+        </div>
+        <!-- END DISCLAIMER -->
+
+        <div class="p-4 sm:p-8 grid md:grid-cols-2 gap-8">
+            
+            <!-- Input Panel -->
+            <div class="space-y-6 bg-gray-50 p-6 rounded-lg shadow-inner">
+                <h2 class="text-2xl font-semibold text-gray-700 border-b pb-2 mb-4">ইনপুট তথ্য</h2>
+
+                <!-- 1. Initial Monthly Investment -->
+                <div>
+                    <label for="initialInvestment" class="block text-sm font-medium text-gray-700 mb-1">মাসিক প্রাথমিক বিনিয়োগ (₹)</label>
+                    <input type="number" id="initialInvestment" value="5000" min="100" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 transition duration-150" oninput="calculateSIP()">
+                </div>
+
+                <!-- 2. Annual Step-up Percentage -->
+                <div>
+                    <label for="stepUpRate" class="block text-sm font-medium text-gray-700 mb-1">বার্ষিক বৃদ্ধির হার (%)</label>
+                    <div class="flex items-center space-x-3">
+                        <input type="range" id="stepUpRateRange" value="10" min="0" max="30" step="1" class="flex-grow" oninput="document.getElementById('stepUpRateText').value = this.value; calculateSIP();">
+                        <input type="number" id="stepUpRateText" value="10" min="0" max="30" step="1" class="w-20 p-2 border border-gray-300 rounded-lg text-center" oninput="document.getElementById('stepUpRateRange').value = this.value; calculateSIP();">
+                        <span class="text-gray-500">%</span>
+                    </div>
+                </div>
+
+                <!-- 3. Investment Tenure -->
+                <div>
+                    <label for="tenureYears" class="block text-sm font-medium text-gray-700 mb-1">বিনিয়োগের সময়কাল (বছর)</label>
+                    <div class="flex items-center space-x-3">
+                        <input type="range" id="tenureYearsRange" value="15" min="1" max="40" step="1" class="flex-grow" oninput="document.getElementById('tenureYearsText').value = this.value; calculateSIP();">
+                        <input type="number" id="tenureYearsText" value="15" min="1" max="40" step="1" class="w-20 p-2 border border-gray-300 rounded-lg text-center" oninput="document.getElementById('tenureYearsRange').value = this.value; calculateSIP();">
+                        <span class="text-gray-500">বছর</span>
+                    </div>
+                </div>
+
+                <!-- 4. Expected Annual Return Rate -->
+                <div>
+                    <label for="annualReturn" class="block text-sm font-medium text-gray-700 mb-1">প্রত্যাশিত বার্ষিক রিটার্ন হার (%)</label>
+                    <div class="flex items-center space-x-3">
+                        <input type="range" id="annualReturnRange" value="12" min="1" max="25" step="0.1" class="flex-grow" oninput="document.getElementById('annualReturnText').value = this.value; calculateSIP();">
+                        <input type="number" id="annualReturnText" value="12.0" min="1" max="25" step="0.1" class="w-20 p-2 border border-gray-300 rounded-lg text-center" oninput="document.getElementById('annualReturnRange').value = this.value; calculateSIP();">
+                        <span class="text-gray-500">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="space-y-6">
+                <h2 class="text-2xl font-semibold text-gray-700 border-b pb-2 mb-4">স্টেপ-আপ SIP ফলাফল</h2>
+
+                <!-- 1. Step-up Total Investment -->
+                <div class="bg-blue-50 p-4 rounded-lg shadow-md border-l-4 border-blue-500">
+                    <p class="text-sm font-medium text-blue-700">স্টেপ-আপ SIP: মোট বিনিয়োগ</p>
+                    <p id="totalInvestment" class="text-3xl font-bold text-blue-900 mt-1">₹ ০</p>
+                </div>
+
+                <!-- 2. Step-up Total Maturity Value (Highlighted) -->
+                <div class="bg-indigo-600 text-white p-6 rounded-xl shadow-xl transform hover:scale-[1.02] transition duration-300">
+                    <p class="text-lg font-semibold mb-2">স্টেপ-আপ SIP: মোট প্রাপ্ত মূল্য</p>
+                    <p id="totalMaturityValue" class="text-4xl sm:text-5xl font-extrabold">₹ ০</p>
+                </div>
+
+                <!-- 3. Comparison Section -->
+                <h3 class="text-xl font-semibold text-gray-700 border-b pb-2 mt-6">তুলনা (সাধারণ SIP)</h3>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Standard SIP Investment -->
+                    <div class="bg-red-50 p-4 rounded-lg shadow-md border-l-4 border-red-500">
+                        <p class="text-sm font-medium text-red-700">সাধারণ SIP: মোট বিনিয়োগ</p>
+                        <p id="simpleInvestment" class="text-xl font-bold text-red-900 mt-1">₹ ০</p>
+                    </div>
+                    <!-- Standard SIP Maturity Value -->
+                    <div class="bg-green-50 p-4 rounded-lg shadow-md border-l-4 border-green-500">
+                        <p class="text-sm font-medium text-green-700">সাধারণ SIP: মোট প্রাপ্ত মূল্য</p>
+                        <p id="simpleMaturityValue" class="text-xl font-bold text-green-900 mt-1">₹ ০</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yearly Breakdown Table -->
+        <div class="p-4 sm:p-8 bg-gray-100 border-t border-gray-200">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">বার্ষিক বৃদ্ধি সারণী (Yearly Growth Table)</h2>
+            <div class="overflow-x-auto max-h-96">
+                <table id="yearlyBreakdown" class="min-w-full divide-y divide-gray-200 rounded-lg shadow-lg">
+                    <thead>
+                        <tr>
+                            <th class="sticky top-0 bg-gray-300">বছর</th>
+                            <th class="sticky top-0 bg-gray-300">স্টেপ-আপ মাসিক বিনিয়োগ (₹)</th>
+                            <th class="sticky top-0 bg-gray-300">স্টেপ-আপ মেয়াদী মূল্য (₹)</th>
+                            <th class="sticky top-0 bg-gray-300">সাধারণ SIP মেয়াদী মূল্য (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Working Principle Section -->
+        <div class="p-4 sm:p-8 bg-gray-100 border-t border-gray-200">
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">স্টেপ-আপ SIP কীভাবে কাজ করে?</h3>
+            <p class="text-gray-600 text-base">স্টেপ-আপ SIP (সিস্টেম্যাটিক ইনভেস্টমেন্ট প্ল্যান) হল একটি বিনিয়োগের পদ্ধতি যেখানে আপনি একটি নির্দিষ্ট সময়ের পর পর আপনার মাসিক বিনিয়োগের পরিমাণ বাড়াতে পারেন, সাধারণত প্রতি বছর। এটি মুদ্রাস্ফীতিকে মোকাবিলা করতে এবং আপনার আয় বৃদ্ধির সাথে সাথে আপনার বিনিয়োগকেও বাড়াতে সাহায্য করে। এর মাধ্যমে চক্রবৃদ্ধি সুদের (compounding) ক্ষমতা আরও বেশি কাজে লাগানো যায় এবং আপনার আর্থিক লক্ষ্য দ্রুত পূরণ করা সম্ভব হয়।</p>
+        </div>
+        
+        <!-- NEW SEO CONTENT START (এসইও অপটিমাইজড কনটেন্ট) -->
+        <div class="p-4 sm:p-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">স্টেপ-আপ SIP এর মূল সুবিধা কী?</h2>
+            
+            <p class="text-gray-700 mb-4">সাধারণ SIP-এর তুলনায় **স্টেপ-আপ SIP ক্যালকুলেটর** ব্যবহার করার প্রধান কারণ হল এই পদ্ধতিতে আপনার বার্ষিক আয় বৃদ্ধির সাথে সাথে আপনার বিনিয়োগের পরিমাণও স্বয়ংক্রিয়ভাবে বৃদ্ধি পায়। দীর্ঘমেয়াদী সম্পদ তৈরি এবং বড় আর্থিক লক্ষ্য অর্জনের জন্য এই কৌশলটি খুবই কার্যকর।</p>
+
+            <h3 class="text-xl font-semibold text-gray-700 mt-6 mb-3">১. মুদ্রাস্ফীতিকে হার মানানো (Beating Inflation)</h3>
+            <p class="text-gray-600 mb-4">আপনার মাসিক আয় প্রতি বছর বাড়লেও, সময়ের সাথে সাথে মুদ্রাস্ফীতির কারণে টাকার ক্রয়ক্ষমতা কমে যায়। আপনি যদি প্রতি বছর আপনার SIP-এর পরিমাণ না বাড়ান, তবে ভবিষ্যতের সেই একই বিনিয়োগের মূল্য কম হবে। স্টেপ-আপ SIP আপনাকে নিয়মিত বিনিয়োগ বাড়ানোর মাধ্যমে মুদ্রাস্ফীতির প্রভাবকে কার্যকরভাবে মোকাবিলা করতে সাহায্য করে।</p>
+
+            <h3 class="text-xl font-semibold text-gray-700 mt-6 mb-3">২. আয় বৃদ্ধির সাথে বিনিয়োগ বৃদ্ধি (Aligning Investment with Income)</h3>
+            <p class="text-gray-600 mb-4">প্রতি বছর আপনার বেতন বা ব্যবসা থেকে আয় বৃদ্ধি পেলে, আপনার জীবনযাত্রার মান বজায় রেখেও আপনি সহজেই বিনিয়োগের পরিমাণ বাড়াতে পারেন। স্টেপ-আপ SIP নিশ্চিত করে যে আপনার ক্রমবর্ধমান আয় যেন বিনিয়োগের ক্ষেত্রেও ব্যবহার হয়, ফলে আপনার সম্পদ সৃষ্টির প্রক্রিয়াটি আরও শক্তিশালী হয়।</p>
+            
+            <h3 class="text-xl font-semibold text-gray-700 mt-6 mb-3">৩. চক্রবৃদ্ধি সুদের সর্বোচ্চ ব্যবহার (Maximizing Compounding Power)</h3>
+            <p class="text-gray-600 mb-4">অর্থনীতির সবচেয়ে শক্তিশালী শক্তি হলো চক্রবৃদ্ধি সুদ (Compounding)। স্টেপ-আপ SIP এর মাধ্যমে আপনি বিনিয়োগের প্রাথমিক বছরগুলিতেই আপনার মাসিক অবদান বাড়িয়ে দেন। ফলে, বাড়তি মূলধন দীর্ঘ সময় ধরে চক্রবৃদ্ধি হওয়ার সুযোগ পায়, যা মেয়াদ শেষে সাধারণ SIP-এর তুলনায় অনেক বেশি রিটার্ন এনে দিতে পারে।</p>
+            
+            <h3 class="text-xl font-semibold text-gray-700 mt-6 mb-3">স্টেপ-আপ SIP কাদের জন্য উপযুক্ত?</h3>
+            <ul class="list-disc list-inside space-y-2 text-gray-600 ml-4">
+                <li>**নতুন কর্মজীবীরা (New Professionals):** যারা ছোট বেতন দিয়ে শুরু করছেন কিন্তু জানেন যে ভবিষ্যতে তাদের আয় বাড়বে।</li>
+                <li>**স্থির বেতনভোগীরা (Salaried Individuals):** যারা প্রতি বছর একটি নিশ্চিত ইনক্রিমেন্ট পান।</li>
+                <li>**দীর্ঘমেয়াদী লক্ষ্য:** যারা অবসর গ্রহণ বা সন্তানের উচ্চ শিক্ষার মতো বড় আর্থিক লক্ষ্য পূরণের জন্য বিনিয়োগ করছেন।</li>
+            </ul>
+        </div>
+        <!-- NEW SEO CONTENT END -->
+
+    </div>
+
+    <script>
+        // Set the default language for number formatting to Bengali (India/Bangladesh)
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('bn-IN', {
+                style: 'currency',
+                currency: 'INR', // Indian Rupee (used commonly in the region)
+                minimumFractionDigits: 0
+            }).format(Math.round(amount));
+        };
+
+        const calculateSIP = () => {
+            // 1. Get Input Values
+            const P_initial = parseFloat(document.getElementById('initialInvestment').value); // Initial monthly investment
+            const r_annual = parseFloat(document.getElementById('annualReturnText').value) / 100; // Annual return rate
+            const t_years = parseInt(document.getElementById('tenureYearsText').value); // Tenure in years
+            const s_annual = parseFloat(document.getElementById('stepUpRateText').value) / 100; // Annual step-up rate
+
+            // Simple validation
+            if (isNaN(P_initial) || isNaN(r_annual) || isNaN(t_years) || isNaN(s_annual) || P_initial <= 0 || t_years <= 0) {
+                // Reset results on invalid input
+                document.getElementById('totalInvestment').innerText = formatCurrency(0);
+                document.getElementById('totalMaturityValue').innerText = formatCurrency(0);
+                document.getElementById('simpleInvestment').innerText = formatCurrency(0);
+                document.getElementById('simpleMaturityValue').innerText = formatCurrency(0);
+                document.querySelector('#yearlyBreakdown tbody').innerHTML = ''; // Clear table
+                return;
+            }
+
+            // 2. Conversion to Monthly Rates
+            const r_monthly = r_annual / 12; // Monthly Interest Rate (Decimal)
+            const n_months = t_years * 12; // Total number of months
+
+            let stepUpMaturityValue = 0;
+            let stepUpTotalInvestment = 0;
+            let currentMonthlyInvestment = P_initial;
+            let yearlyData = [];
+            
+            // --- Simple SIP Calculation (Full Period) ---
+            // FV = P * [((1 + r)^n - 1) / r] * (1 + r)
+            const factor_simple = (Math.pow(1 + r_monthly, n_months) - 1) / r_monthly;
+            const simpleMaturityValue = P_initial * factor_simple * (1 + r_monthly);
+            const simpleTotalInvestment = P_initial * n_months;
+
+
+            // 3. Iterative Calculation (Year by Year for Step-up and Table Data)
+            let cumulativeStepUpValue = 0;
+            let cumulativeSimpleValue = 0;
+
+            for (let year = 1; year <= t_years; year++) {
+                
+                // A. Calculate FV of the current year's Step-up contribution (12 payments)
+                const factor_year = (Math.pow(1 + r_monthly, 12) - 1) / r_monthly;
+                const fv_current_year_stepup = currentMonthlyInvestment * factor_year * (1 + r_monthly);
+                
+                // B. Compound this FV for the remaining years
+                const remaining_years = t_years - year;
+                const compounding_factor = Math.pow(1 + r_annual, remaining_years);
+                
+                // The compounded value of this year's investment at the end of the tenure
+                const compounded_fv_stepup = fv_current_year_stepup * compounding_factor;
+                stepUpMaturityValue += compounded_fv_stepup;
+                stepUpTotalInvestment += currentMonthlyInvestment * 12; 
+                
+                // C. Calculate FV of the current year's Simple contribution (for table display)
+                const fv_current_year_simple = P_initial * factor_year * (1 + r_monthly);
+                const compounded_fv_simple = fv_current_year_simple * compounding_factor;
+                
+                // D. Update cumulative values for the table
+                cumulativeStepUpValue += compounded_fv_stepup;
+                cumulativeSimpleValue += compounded_fv_simple;
+                
+                // E. Store data for the yearly breakdown table
+                yearlyData.push({
+                    year: year,
+                    monthlySIP: currentMonthlyInvestment,
+                    stepUpValue: cumulativeStepUpValue,
+                    simpleValue: cumulativeSimpleValue
+                });
+
+                // F. Step-up for the next year
+                if (year < t_years) {
+                    currentMonthlyInvestment *= (1 + s_annual);
+                }
+            }
+            
+            // 4. Display Results
+            document.getElementById('totalInvestment').innerText = formatCurrency(stepUpTotalInvestment);
+            document.getElementById('totalMaturityValue').innerText = formatCurrency(stepUpMaturityValue);
+            
+            document.getElementById('simpleInvestment').innerText = formatCurrency(simpleTotalInvestment);
+            document.getElementById('simpleMaturityValue').innerText = formatCurrency(simpleMaturityValue);
+
+            // 5. Populate Yearly Breakdown Table
+            const tbody = document.querySelector('#yearlyBreakdown tbody');
+            tbody.innerHTML = '';
+            
+            yearlyData.forEach(data => {
+                const row = tbody.insertRow();
+                row.insertCell().textContent = data.year;
+                row.insertCell().textContent = formatCurrency(data.monthlySIP);
+                row.insertCell().textContent = formatCurrency(data.stepUpValue);
+                row.insertCell().textContent = formatCurrency(data.simpleValue);
+            });
+        };
+
+        // Initial calculation when the page loads
+        window.onload = () => {
+            // Synchronize text inputs with range inputs on load
+            document.getElementById('stepUpRateText').value = document.getElementById('stepUpRateRange').value;
+            document.getElementById('tenureYearsText').value = document.getElementById('tenureYearsRange').value;
+            document.getElementById('annualReturnText').value = document.getElementById('annualReturnRange').value;
+            calculateSIP();
+        };
+
+    </script>
+
+</body>
+</html>
